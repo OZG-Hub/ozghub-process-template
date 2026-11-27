@@ -12,7 +12,7 @@ api.logger.warn("Failed to transfer data to FIT-Connect. Error 'fitConnectSubmis
 
 // Prepare error message for user
 String errorMessageForUser = """\
-Bei der Übermittlung Ihrer Daten an die zuständige Stelle ist ein technischer Fehler aufgetreten. Bitte wenden Sie sich \
+Bei der Übermittlung Ihres Antrags ist ein technischer Fehler aufgetreten. Bitte wenden Sie sich \
 mit der Support-ID '${api.processInstance.id}' an die folgende Stelle:
 
 
