@@ -8,6 +8,8 @@ import java.time.format.DateTimeFormatter
 
 ScriptingApiV1 api = apiV1 // Variable is automatically set by Serviceportal process engine
 
+api.setVariable("killable", false)
+
 FitConnectSubmissionServiceResultV1 fitConnectResult = api.getVariable("fitConnectResult", FitConnectSubmissionServiceResultV1)
 assert fitConnectResult != null
 
