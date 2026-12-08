@@ -1,0 +1,62 @@
+{
+  "id": "102:testPR:v1.0",
+  "title": "",
+  "engineVersion": "2",
+  "sections": [
+    {
+      "title": "",
+      "fieldGroups": [
+        {
+          "title": "",
+          "rows": [
+            {
+              "fields": [
+                {
+                  "id": "20a01893",
+                  "label": "Hoffen wir es geht!!!!!!",
+                  "type": "CHECKBOX",
+                  "possibleValues": [
+                    {
+                      "label": "",
+                      "value": ""
+                    }
+                  ],
+                  "value": [],
+                  "width": 12,
+                  "validationRules": [],
+                  "additionalConfig": {
+                    "@type": "AdditionalCheckboxConfig",
+                    "layout": ""
+                  }
+                }
+              ]
+            }
+          ],
+          "id": "2db3f5f2"
+        }
+      ]
+    }
+  ],
+  "source": {
+    "service": "prozess",
+    "variableName": "applicantForm"
+  },
+  "target": {
+    "service": "prozess",
+    "variableName": "applicantForm"
+  },
+  "customButtons": {
+    "buttons": [
+      {
+        "value": "continue",
+        "label": "Weiter zur Zusammenfassung",
+        "primary": true,
+        "helptext": "Weiter zur Zusammenfassung (Sie können Ihre gemachten Angaben nochmals überprüfen, bevor sie abgeschickt werden)."
+      }
+    ],
+    "target": {
+      "service": "prozess",
+      "variableName": "clickedButton"
+    }
+  }
+}
