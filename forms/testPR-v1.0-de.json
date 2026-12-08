@@ -26,7 +26,7 @@
                   "validationRules": [],
                   "additionalConfig": {
                     "@type": "AdditionalCheckboxConfig",
-                    "layout": ""
+                    "layout": "vertical"
                   }
                 }
               ]

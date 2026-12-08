@@ -106,12 +106,12 @@
         </activiti:field>
         <activiti:field name="mimeType">
           <activiti:string>
-            <![CDATA[application/json]]>
+            <![CDATA[application/xml]]>
           </activiti:string>
         </activiti:field>
         <activiti:field name="schemaURI">
           <activiti:string>
-            <![CDATA[https://schema.fitko.de/fim/s00000000009_1.0.0.schema.json]]>
+            <![CDATA[urn:data]]>
           </activiti:string>
         </activiti:field>
         <activiti:field name="fachdaten">
@@ -243,7 +243,7 @@ Sie können diese Seite nun schließen.
         </activiti:field>
         <activiti:field name="betreff">
           <activiti:string>
-            <![CDATA[TODO_HIER_PROZESSNAME: Antrag wurde von der zuständigen Stelle nicht abgeholt]]>
+            <![CDATA[testPR: Antrag wurde von der zuständigen Stelle nicht abgeholt]]>
           </activiti:string>
         </activiti:field>
         <activiti:field name="text">
@@ -339,16 +339,6 @@ Sie können diese Seite nun schließen.
       </text>
     </textAnnotation>
     <association id="association4" sourceRef="textannotation4" targetRef="applicantForm"></association>
-    <textAnnotation id="textannotation5">
-      <text>
-        <![CDATA[TODO:
-
-- FormKey anpassen
-- Formular individuell geslaten
-- Vertrauensniveaus festlegen]]>
-      </text>
-    </textAnnotation>
-    <association id="association5" sourceRef="textannotation5" targetRef="applicantForm"></association>
     <textAnnotation id="textannotation9">
       <text>
         <![CDATA[TODO:
@@ -513,21 +503,17 @@ Sie können diese Seite nun schließen.
           <omgdc:Bounds x="3124" y="329" width="55" height="27"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="BPMNEdge_association15" bpmnElement="association15">
-        <omgdi:waypoint x="3047" y="351"></omgdi:waypoint>
-        <omgdi:waypoint x="3047" y="273"></omgdi:waypoint>
-      </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="BPMNShape_textannotation1" bpmnElement="textannotation1">
         <omgdc:Bounds x="221" y="350" width="199" height="71"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_textannotation4" bpmnElement="textannotation4">
         <omgdc:Bounds x="790" y="51" width="100" height="50"></omgdc:Bounds>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BPMNShape_textannotation5" bpmnElement="textannotation5">
-        <omgdc:Bounds x="760" y="351" width="160" height="70"></omgdc:Bounds>
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_textannotation9" bpmnElement="textannotation9">
         <omgdc:Bounds x="2169" y="339" width="142" height="102"></omgdc:Bounds>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_textannotation13" bpmnElement="textannotation13">
+        <omgdc:Bounds x="2997" y="351" width="100" height="102"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="TextAnnotation_0q8vl1l_di" bpmnElement="TextAnnotation_0q8vl1l">
         <omgdc:Bounds x="2997" y="144" width="100" height="30"></omgdc:Bounds>
@@ -726,21 +712,18 @@ Sie können diese Seite nun schließen.
         <omgdi:waypoint x="840" y="101"></omgdi:waypoint>
         <omgdi:waypoint x="840" y="210"></omgdi:waypoint>
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="BPMNEdge_association5" bpmnElement="association5">
-        <omgdi:waypoint x="840" y="351"></omgdi:waypoint>
-        <omgdi:waypoint x="840" y="270"></omgdi:waypoint>
-      </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_association11" bpmnElement="association11">
         <omgdi:waypoint x="2240" y="339"></omgdi:waypoint>
         <omgdi:waypoint x="2240" y="273"></omgdi:waypoint>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_association15" bpmnElement="association15">
+        <omgdi:waypoint x="3047" y="351"></omgdi:waypoint>
+        <omgdi:waypoint x="3047" y="273"></omgdi:waypoint>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Association_1lfpulk_di" bpmnElement="Association_1lfpulk">
         <omgdi:waypoint x="3047" y="213"></omgdi:waypoint>
         <omgdi:waypoint x="3047" y="174"></omgdi:waypoint>
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNShape id="BPMNShape_textannotation13" bpmnElement="textannotation13">
-        <omgdc:Bounds x="2997" y="351" width="100" height="102"></omgdc:Bounds>
-      </bpmndi:BPMNShape>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </definitions>

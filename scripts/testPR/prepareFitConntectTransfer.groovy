@@ -8,7 +8,7 @@ ScriptingApiV1 api = apiV1 // Variable is automatically set by Serviceportal pro
 FormContentV1 applicantForm = api.getVariable("applicantForm", FormContentV1)
 
 // set FIT-Connect payload
-String fitConnectPayload = '{"test": true}'
+String fitConnectPayload = '<test>true</test>'
 api.setVariable("fitConnectPayload", fitConnectPayload)
 
 // set attachments for FIT-Connect
