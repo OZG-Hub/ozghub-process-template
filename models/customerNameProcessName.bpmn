@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:activiti="http://activiti.org/bpmn" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsd="http://www.w3.org/2001/XMLSchema" targetNamespace="ELEKTRONISCHER_ANTRAG">
+  <message id="Message_fitConnectSubmissionCallback" name="fitConnectSubmissionCallback"></message>
   <process id="mMANDANTENID.customerNameProcessNameAllCamelCase" name="Replace_me_with_a_user_facing_process_name" isExecutable="true">
     <startEvent id="processStart" name="Start"></startEvent>
     <scriptTask id="init" name="Prozess initiieren" scriptFormat="groovy" activiti:autoStoreVariables="false">
@@ -182,6 +183,11 @@
             <![CDATA[${fitConnectAttachments}]]>
           </activiti:expression>
         </activiti:field>
+        <activiti:field name="callbackMessageName">
+          <activiti:string>
+            <![CDATA[fitConnectSubmissionCallback]]>
+          </activiti:string>
+        </activiti:field>
         <activiti:field name="target">
           <activiti:string>
             <![CDATA[fitConnectResult]]>
@@ -203,7 +209,7 @@
       </script>
     </scriptTask>
     <sequenceFlow id="flow23" sourceRef="boundaryerror1" targetRef="logFitConnectError"></sequenceFlow>
-    <userTask id="showOnceAfterFitConnectError" name="Fehler bei Datenübertragung" activiti:formKey="showOnce" activiti:assignee="${startParameter.startedByUser.userId}">
+    <userTask id="showOnceAfterFitConnectError" name="Fehler bei der Übermittlung" activiti:formKey="showOnce" activiti:assignee="${startParameter.startedByUser.userId}">
       <documentation>
         ${errorMessageForUser}
       </documentation>
@@ -218,9 +224,8 @@
 // "Unexpected character" exception when trying to deploy the model.]]>
       </script>
     </scriptTask>
-    <sequenceFlow id="flow25" sourceRef="transferToFitConnect" targetRef="parseFitConnectResult"></sequenceFlow>
+    <sequenceFlow id="flow25" sourceRef="transferToFitConnect" targetRef="setDeadline"></sequenceFlow>
     <sequenceFlow id="flow26" sourceRef="showOnceAfterFitConnectError" targetRef="endevent1"></sequenceFlow>
-    <endEvent id="endevent2" name="End"></endEvent>
     <sequenceFlow id="flow27" sourceRef="parseFitConnectResult" targetRef="zskTask"></sequenceFlow>
     <serviceTask id="sendMessageToApplicant" name="Nachricht an Nutzerkonto Bund schicken" activiti:class="de.seitenbau.serviceportal.prozess.servicetask.NachrichtVersendenService" activiti:taskType="JavaClass">
       <extensionElements>
@@ -231,16 +236,16 @@
         </activiti:field>
         <activiti:field name="betreff">
           <activiti:string>
-            <![CDATA[TODO_HIER_PROZESSNAME: Antrag eingegangen]]>
+            <![CDATA[TODO_HIER_PROZESSNAME: Antrag entgegengenommen]]>
           </activiti:string>
         </activiti:field>
         <activiti:field name="text">
           <activiti:expression>
             <![CDATA[Guten Tag,
 
-Ihr Antrag auf ein TODO_HIER_PROZESSNAME wurde erfolgreich an die zuständige Stelle übertragen. 
+Ihr Antrag auf ein TODO_HIER_PROZESSNAME wurde entgegengenommen und zur Abholung durch die zuständige Stelle bereitgestellt.
 
-Im Anhang finden Sie eine Kopie Ihrer gemachten Angaben als PDF-Datei.
+Im Anhang finden Sie eine Kopie Ihrer Antragsdaten als PDF-Datei.
 
 Bei der Übertragung wurden folgende IDs gesetzt:
 Einreichungs-ID: ${fitConnectSubmissionId}
@@ -254,17 +259,67 @@ Vorgangs-ID der Einreichung: ${fitConnectCaseId}]]>
         </activiti:field>
       </extensionElements>
     </serviceTask>
-    <sequenceFlow id="flow28" sourceRef="sendMessageToApplicant" targetRef="finalPage"></sequenceFlow>
-    <userTask id="finalPage" name="Antrag auf TODO_PROZESSNAME_HIER eingegangen" activiti:formKey="showOnce" activiti:assignee="${startParameter.startedByUser.userId}">
+    <userTask id="finalPage" name="Antrag auf TODO_PROZESSNAME_HIER entgegengenommen" activiti:formKey="showOnce" activiti:assignee="${startParameter.startedByUser.userId}">
       <documentation>
-        Ihr Antrag wurde erfolgreich an die zuständige Stelle übertragen.
+        Ihr Antrag wurde entgegengenommen und zur Abholung durch die zuständige Stelle bereitgestellt.
 
-TODO: NEXT STEPS HIER ERGÄNZEN: z. B. "Sie erhalten in 5-10 Werktagen den Bescheid postalisch zugeschickt."
+TODO: NEXT STEPS HIER ERGÄNZEN: z. B. "Sie erhalten in 5-10 Werktagen den Bescheid postalisch zugeschickt."
 
 Sie können diese Seite nun schließen.
       </documentation>
     </userTask>
-    <sequenceFlow id="flow29" sourceRef="finalPage" targetRef="endevent2"></sequenceFlow>
+    <intermediateCatchEvent id="waitForFitConnectCallback" name="Auf FIT-Connect-Statusänderung warten">
+      <messageEventDefinition messageRef="Message_fitConnectSubmissionCallback"></messageEventDefinition>
+    </intermediateCatchEvent>
+    <sequenceFlow id="flow30" sourceRef="waitForFitConnectCallback" targetRef="evaluateFitConnectCallback"></sequenceFlow>
+    <exclusiveGateway id="exclusivegatewayCallback" name="Callback-Auswertung" default="Flow_0ib6t07"></exclusiveGateway>
+    <scriptTask id="evaluateFitConnectCallback" name="FIT-Connect-Callback auswerten" scriptFormat="groovy" activiti:autoStoreVariables="false">
+      <script>
+        <![CDATA[// This code will be replaced by the build script. It is important
+// that this (or any other) comment is written here in the bpmn file
+// as the "buildModel" gradle task would otherwise create an empty
+// "xmlns" attribute, which would later lead to the very confusing
+// "Unexpected character" exception when trying to deploy the model.]]>
+      </script>
+    </scriptTask>
+    <sequenceFlow id="flow31" sourceRef="evaluateFitConnectCallback" targetRef="exclusivegatewayCallback"></sequenceFlow>
+    <sequenceFlow id="flow32" name="zurückgewiesen" sourceRef="exclusivegatewayCallback" targetRef="prepareFitConnectRejectMessage">
+      <conditionExpression xsi:type="tFormalExpression">
+        <![CDATA[${isRejected == true}]]>
+      </conditionExpression>
+    </sequenceFlow>
+    <scriptTask id="prepareFitConnectRejectMessage" name="Ablehnungsnachricht vorbereiten" scriptFormat="groovy" activiti:autoStoreVariables="false">
+      <script>
+        <![CDATA[// This code will be replaced by the build script. It is important
+// that this (or any other) comment is written here in the bpmn file
+// as the "buildModel" gradle task would otherwise create an empty
+// "xmlns" attribute, which would later lead to the very confusing
+// "Unexpected character" exception when trying to deploy the model.]]>
+      </script>
+    </scriptTask>
+    <serviceTask id="sendRejectMessageToApplicant" name="Ablehnungsnachricht an Nutzerkonto Bund schicken" activiti:class="de.seitenbau.serviceportal.prozess.servicetask.NachrichtVersendenService" activiti:taskType="JavaClass">
+      <extensionElements>
+        <activiti:field name="empfaenger">
+          <activiti:expression>
+            <![CDATA[${startParameter.startedByUser.postfach.handle}]]>
+          </activiti:expression>
+        </activiti:field>
+        <activiti:field name="betreff">
+          <activiti:string>
+            <![CDATA[TODO_HIER_PROZESSNAME: Antrag wurde von der zuständigen Stelle nicht abgeholt]]>
+          </activiti:string>
+        </activiti:field>
+        <activiti:field name="text">
+          <activiti:expression>
+            <![CDATA[${fitConnectRejectMessageText}]]>
+          </activiti:expression>
+        </activiti:field>
+      </extensionElements>
+    </serviceTask>
+    <boundaryEvent id="boundaryRejectMessageError" attachedToRef="sendRejectMessageToApplicant">
+      <errorEventDefinition errorRef="nachrichtVersendenError"></errorEventDefinition>
+    </boundaryEvent>
+    <sequenceFlow id="flow37" sourceRef="prepareFitConnectRejectMessage" targetRef="sendRejectMessageToApplicant"></sequenceFlow>
     <serviceTask id="zskTask" name="ZSK aufrufen" activiti:class="de.seitenbau.serviceportal.prozess.servicetask.RecordInitialApplicationService" activiti:taskType="JavaClass">
       <extensionElements>
         <activiti:field name="ars">
@@ -308,9 +363,40 @@ Sie können diese Seite nun schließen.
     <userTask id="Activity_1t795te" name="Fehler beim Nachrichtenversand" activiti:formKey="formular:MandantId:CustomerName_ProcessName_ErrorForm:v1.0" activiti:assignee="${startParameter.startedByUser.userId}"></userTask>
     <sequenceFlow id="Flow_17ttarr" sourceRef="Event_0r0n3oc" targetRef="prepareErrorForm"></sequenceFlow>
     <scriptTask id="prepareErrorForm" name="Formulartext setzen und Fehler loggen" scriptFormat="groovy"></scriptTask>
-    <endEvent id="Event_1cbidh2"></endEvent>
     <sequenceFlow id="Flow_1w17h98" sourceRef="prepareErrorForm" targetRef="Activity_1t795te"></sequenceFlow>
-    <sequenceFlow id="Flow_0i9bmfd" sourceRef="Activity_1t795te" targetRef="Event_1cbidh2"></sequenceFlow>
+    <intermediateCatchEvent id="Event_0tymc6u" name="15 Tage abgelaufen">
+      <timerEventDefinition id="TimerEventDefinition_0enjq0c">
+        <timeDate>
+          <![CDATA[${fitConnectSubmissionDeadline}]]>
+        </timeDate>
+      </timerEventDefinition>
+    </intermediateCatchEvent>
+    <sequenceFlow id="Flow_1jrkh7g" sourceRef="Gateway_0j6o0zf" targetRef="Event_0tymc6u"></sequenceFlow>
+    <sequenceFlow id="Flow_1hd7h38" sourceRef="Gateway_0j6o0zf" targetRef="parseFitConnectResult"></sequenceFlow>
+    <scriptTask id="setDeadline" name="FIT-Connect Deadline setzen" scriptFormat="groovy">
+      <script>
+        <![CDATA[// This code will be replaced by the build script. It is important
+// that this (or any other) comment is written here in the bpmn file
+// as the "buildModel" gradle task would otherwise create an empty
+// "xmlns" attribute, which would later lead to the very confusing
+// "Unexpected character" exception when trying to deploy the model.]]>
+      </script>
+    </scriptTask>
+    <sequenceFlow id="Flow_01sg0o3" sourceRef="setDeadline" targetRef="Gateway_0j6o0zf"></sequenceFlow>
+    <sequenceFlow id="Flow_0e0eg3u" sourceRef="Event_0tymc6u" targetRef="Event_1a8j23y"></sequenceFlow>
+    <sequenceFlow id="Flow_0xqumk5" sourceRef="sendRejectMessageToApplicant" targetRef="endeventRejected"></sequenceFlow>
+    <sequenceFlow id="Flow_06u8b5r" sourceRef="boundaryRejectMessageError" targetRef="endeventRejected"></sequenceFlow>
+    <sequenceFlow id="Flow_0ib6t07" sourceRef="exclusivegatewayCallback" targetRef="endeventRejected"></sequenceFlow>
+    <inclusiveGateway id="Gateway_0j6o0zf"></inclusiveGateway>
+    <endEvent id="Event_1a8j23y">
+      <terminateEventDefinition id="TerminateEventDefinition_03duxrd"></terminateEventDefinition>
+    </endEvent>
+    <sequenceFlow id="Flow_0nf6tb5" sourceRef="sendMessageToApplicant" targetRef="finalPage"></sequenceFlow>
+    <sequenceFlow id="Flow_05fkyc0" sourceRef="finalPage" targetRef="waitForFitConnectCallback"></sequenceFlow>
+    <sequenceFlow id="Flow_0c1e3pv" sourceRef="Activity_1t795te" targetRef="waitForFitConnectCallback"></sequenceFlow>
+    <endEvent id="endeventRejected" name="End">
+      <terminateEventDefinition id="TerminateEventDefinition_0d7py71"></terminateEventDefinition>
+    </endEvent>
     <textAnnotation id="textannotation1">
       <text>
         <![CDATA[TODO:
@@ -383,21 +469,6 @@ Sie können diese Seite nun schließen.
       </text>
     </textAnnotation>
     <association id="association13" sourceRef="textannotation11" targetRef="sendMessageToApplicant"></association>
-    <textAnnotation id="textannotation13">
-      <text>
-        <![CDATA[TODO: 
-
-- Prozessname im Titel ergänzen
-- Nächsten Schritte ergänzen]]>
-      </text>
-    </textAnnotation>
-    <association id="association15" sourceRef="textannotation13" targetRef="finalPage"></association>
-    <textAnnotation id="TextAnnotation_0q8vl1l">
-      <text>
-        <![CDATA[Abschlusseite]]>
-      </text>
-    </textAnnotation>
-    <association id="Association_1lfpulk" associationDirection="None" sourceRef="finalPage" targetRef="TextAnnotation_0q8vl1l"></association>
   </process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_mMANDANTENID.customerNameProcessNameAllCamelCase">
     <bpmndi:BPMNPlane id="BPMNPlane_mMANDANTENID.customerNameProcessNameAllCamelCase" bpmnElement="mMANDANTENID.customerNameProcessNameAllCamelCase">
@@ -477,22 +548,34 @@ Sie können diese Seite nun schließen.
         <omgdc:Bounds x="2430" y="120" width="100" height="60"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_parseFitConnectResult" bpmnElement="parseFitConnectResult">
-        <omgdc:Bounds x="2430" y="212" width="100" height="60"></omgdc:Bounds>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BPMNShape_endevent2" bpmnElement="endevent2">
-        <omgdc:Bounds x="3157" y="225" width="35" height="35"></omgdc:Bounds>
-        <bpmndi:BPMNLabel>
-          <omgdc:Bounds x="3165" y="260" width="20" height="14"></omgdc:Bounds>
-        </bpmndi:BPMNLabel>
+        <omgdc:Bounds x="2660" y="210" width="100" height="60"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_sendMessageToApplicant" bpmnElement="sendMessageToApplicant">
-        <omgdc:Bounds x="2811" y="214" width="137" height="55"></omgdc:Bounds>
+        <omgdc:Bounds x="2951" y="212" width="137" height="55"></omgdc:Bounds>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BPMNShape_finalPage" bpmnElement="finalPage">
-        <omgdc:Bounds x="2997" y="213" width="100" height="60"></omgdc:Bounds>
+      <bpmndi:BPMNShape id="BPMNShape_waitForFitConnectCallback" bpmnElement="waitForFitConnectCallback">
+        <omgdc:Bounds x="3322" y="220" width="36" height="36"></omgdc:Bounds>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="3298" y="283" width="84" height="53"></omgdc:Bounds>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_exclusivegatewayCallback" bpmnElement="exclusivegatewayCallback" isMarkerVisible="true">
+        <omgdc:Bounds x="3550" y="218" width="40" height="40"></omgdc:Bounds>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="3540" y="180.5" width="59" height="27"></omgdc:Bounds>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_evaluateFitConnectCallback" bpmnElement="evaluateFitConnectCallback">
+        <omgdc:Bounds x="3410" y="208" width="100" height="60"></omgdc:Bounds>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_prepareFitConnectRejectMessage" bpmnElement="prepareFitConnectRejectMessage">
+        <omgdc:Bounds x="3670" y="206" width="100" height="60"></omgdc:Bounds>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_sendRejectMessageToApplicant" bpmnElement="sendRejectMessageToApplicant">
+        <omgdc:Bounds x="3821" y="208" width="137" height="55"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_1aey7al_di" bpmnElement="zskTask">
-        <omgdc:Bounds x="2610" y="200" width="100" height="80"></omgdc:Bounds>
+        <omgdc:Bounds x="2820" y="198" width="100" height="80"></omgdc:Bounds>
         <bpmndi:BPMNLabel></bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_19b7ivt_di" bpmnElement="submitTask">
@@ -507,21 +590,39 @@ Sie können diese Seite nun schließen.
         <omgdc:Bounds x="1525" y="200" width="100" height="80"></omgdc:Bounds>
         <bpmndi:BPMNLabel></bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_1cbidh2_di" bpmnElement="Event_1cbidh2">
-        <omgdc:Bounds x="3172" y="72" width="36" height="36"></omgdc:Bounds>
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_1t795te_di" bpmnElement="Activity_1t795te">
-        <omgdc:Bounds x="2997" y="50" width="100" height="80"></omgdc:Bounds>
+        <omgdc:Bounds x="3137" y="-30" width="100" height="80"></omgdc:Bounds>
         <bpmndi:BPMNLabel></bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_0n126x7_di" bpmnElement="prepareErrorForm">
-        <omgdc:Bounds x="2830" y="50" width="100" height="80"></omgdc:Bounds>
+        <omgdc:Bounds x="2970" y="-30" width="100" height="80"></omgdc:Bounds>
         <bpmndi:BPMNLabel></bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Association_1lfpulk_di" bpmnElement="Association_1lfpulk">
-        <omgdi:waypoint x="3047" y="213"></omgdi:waypoint>
-        <omgdi:waypoint x="3047" y="174"></omgdi:waypoint>
-      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="BPMNShape_1l7tml3" bpmnElement="Event_0tymc6u">
+        <omgdc:Bounds x="2572" y="316" width="36" height="36"></omgdc:Bounds>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="2524" y="359" width="55" height="27"></omgdc:Bounds>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_1rdkmrm" bpmnElement="setDeadline">
+        <omgdc:Bounds x="2440" y="210" width="100" height="60"></omgdc:Bounds>
+        <bpmndi:BPMNLabel></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1nhn5hv_di" bpmnElement="Gateway_0j6o0zf">
+        <omgdc:Bounds x="2565" y="215" width="50" height="50"></omgdc:Bounds>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1byxhib_di" bpmnElement="Event_1a8j23y">
+        <omgdc:Bounds x="2572" y="432" width="36" height="36"></omgdc:Bounds>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_finalPage" bpmnElement="finalPage">
+        <omgdc:Bounds x="3150" y="210" width="100" height="60"></omgdc:Bounds>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0ciwx04_di" bpmnElement="endeventRejected">
+        <omgdc:Bounds x="4002" y="222" width="36" height="36"></omgdc:Bounds>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="4047" y="233" width="20" height="14"></omgdc:Bounds>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_textannotation1" bpmnElement="textannotation1">
         <omgdc:Bounds x="221" y="350" width="199" height="71"></omgdc:Bounds>
       </bpmndi:BPMNShape>
@@ -547,13 +648,13 @@ Sie können diese Seite nun schließen.
         <omgdc:Bounds x="2313" y="339" width="100" height="102"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_textannotation11" bpmnElement="textannotation11">
-        <omgdc:Bounds x="2830" y="339" width="100" height="102"></omgdc:Bounds>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BPMNShape_textannotation13" bpmnElement="textannotation13">
-        <omgdc:Bounds x="3050" y="351" width="100" height="102"></omgdc:Bounds>
+        <omgdc:Bounds x="2970" y="337" width="100" height="102"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_0v8j7b5_di" bpmnElement="Event_0r0n3oc">
-        <omgdc:Bounds x="2862" y="196" width="36" height="36"></omgdc:Bounds>
+        <omgdc:Bounds x="3002" y="194" width="36" height="36"></omgdc:Bounds>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_boundaryRejectMessageError" bpmnElement="boundaryRejectMessageError">
+        <omgdc:Bounds x="3874" y="193" width="30" height="30"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BPMNShape_boundaryerror1" bpmnElement="boundaryerror1">
         <omgdc:Bounds x="2350" y="200" width="30" height="30"></omgdc:Bounds>
@@ -677,32 +778,41 @@ Sie können diese Seite nun schließen.
         <omgdi:waypoint x="2430" y="150"></omgdi:waypoint>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow25" bpmnElement="flow25">
-        <omgdi:waypoint x="2415" y="241"></omgdi:waypoint>
-        <omgdi:waypoint x="2430" y="242"></omgdi:waypoint>
+        <omgdi:waypoint x="2415" y="242"></omgdi:waypoint>
+        <omgdi:waypoint x="2440" y="242"></omgdi:waypoint>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow26" bpmnElement="flow26">
         <omgdi:waypoint x="2530" y="150"></omgdi:waypoint>
         <omgdi:waypoint x="2550" y="149"></omgdi:waypoint>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_flow27" bpmnElement="flow27">
-        <omgdi:waypoint x="2530" y="242"></omgdi:waypoint>
-        <omgdi:waypoint x="2570" y="242"></omgdi:waypoint>
-        <omgdi:waypoint x="2570" y="240"></omgdi:waypoint>
-        <omgdi:waypoint x="2610" y="240"></omgdi:waypoint>
+        <omgdi:waypoint x="2760" y="239"></omgdi:waypoint>
+        <omgdi:waypoint x="2820" y="238"></omgdi:waypoint>
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="BPMNEdge_flow28" bpmnElement="flow28">
-        <omgdi:waypoint x="2948" y="240"></omgdi:waypoint>
-        <omgdi:waypoint x="2973" y="240"></omgdi:waypoint>
-        <omgdi:waypoint x="2973" y="244"></omgdi:waypoint>
-        <omgdi:waypoint x="2997" y="244"></omgdi:waypoint>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow30" bpmnElement="flow30">
+        <omgdi:waypoint x="3358" y="238"></omgdi:waypoint>
+        <omgdi:waypoint x="3410" y="238"></omgdi:waypoint>
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="BPMNEdge_flow29" bpmnElement="flow29">
-        <omgdi:waypoint x="3097" y="243"></omgdi:waypoint>
-        <omgdi:waypoint x="3157" y="242"></omgdi:waypoint>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow31" bpmnElement="flow31">
+        <omgdi:waypoint x="3510" y="238"></omgdi:waypoint>
+        <omgdi:waypoint x="3550" y="238"></omgdi:waypoint>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow32" bpmnElement="flow32">
+        <omgdi:waypoint x="3589" y="237"></omgdi:waypoint>
+        <omgdi:waypoint x="3630" y="237"></omgdi:waypoint>
+        <omgdi:waypoint x="3630" y="236"></omgdi:waypoint>
+        <omgdi:waypoint x="3670" y="236"></omgdi:waypoint>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="3580" y="201" width="79" height="14"></omgdc:Bounds>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_flow37" bpmnElement="flow37">
+        <omgdi:waypoint x="3770" y="236"></omgdi:waypoint>
+        <omgdi:waypoint x="3821" y="236"></omgdi:waypoint>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1xvew8x_di" bpmnElement="Flow_1xvew8x">
-        <omgdi:waypoint x="2710" y="240"></omgdi:waypoint>
-        <omgdi:waypoint x="2811" y="241"></omgdi:waypoint>
+        <omgdi:waypoint x="2920" y="239"></omgdi:waypoint>
+        <omgdi:waypoint x="2951" y="240"></omgdi:waypoint>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_022ladm_di" bpmnElement="Flow_022ladm">
         <omgdi:waypoint x="1480" y="240"></omgdi:waypoint>
@@ -719,9 +829,45 @@ Sie können diese Seite nun schließen.
         <omgdi:waypoint x="1672" y="238"></omgdi:waypoint>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_17ttarr_di" bpmnElement="Flow_17ttarr">
-        <omgdi:waypoint x="2880" y="196"></omgdi:waypoint>
-        <omgdi:waypoint x="2880" y="159"></omgdi:waypoint>
-        <omgdi:waypoint x="2880" y="130"></omgdi:waypoint>
+        <omgdi:waypoint x="3020" y="194"></omgdi:waypoint>
+        <omgdi:waypoint x="3020" y="157"></omgdi:waypoint>
+        <omgdi:waypoint x="3020" y="50"></omgdi:waypoint>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1w17h98_di" bpmnElement="Flow_1w17h98">
+        <omgdi:waypoint x="3070" y="10"></omgdi:waypoint>
+        <omgdi:waypoint x="3137" y="10"></omgdi:waypoint>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_0f3zktg" bpmnElement="Flow_1jrkh7g">
+        <omgdi:waypoint x="2590" y="265"></omgdi:waypoint>
+        <omgdi:waypoint x="2590" y="316"></omgdi:waypoint>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1hd7h38_di" bpmnElement="Flow_1hd7h38">
+        <omgdi:waypoint x="2614" y="241"></omgdi:waypoint>
+        <omgdi:waypoint x="2660" y="242"></omgdi:waypoint>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_01sg0o3_di" bpmnElement="Flow_01sg0o3">
+        <omgdi:waypoint x="2540" y="240"></omgdi:waypoint>
+        <omgdi:waypoint x="2565" y="240"></omgdi:waypoint>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0e0eg3u_di" bpmnElement="Flow_0e0eg3u">
+        <omgdi:waypoint x="2590" y="352"></omgdi:waypoint>
+        <omgdi:waypoint x="2590" y="432"></omgdi:waypoint>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0xqumk5_di" bpmnElement="Flow_0xqumk5">
+        <omgdi:waypoint x="3958" y="240"></omgdi:waypoint>
+        <omgdi:waypoint x="4002" y="240"></omgdi:waypoint>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_06u8b5r_di" bpmnElement="Flow_06u8b5r">
+        <omgdi:waypoint x="3889" y="193"></omgdi:waypoint>
+        <omgdi:waypoint x="3889" y="173"></omgdi:waypoint>
+        <omgdi:waypoint x="4021" y="173"></omgdi:waypoint>
+        <omgdi:waypoint x="4021" y="220"></omgdi:waypoint>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0ib6t07_di" bpmnElement="Flow_0ib6t07">
+        <omgdi:waypoint x="3570" y="258"></omgdi:waypoint>
+        <omgdi:waypoint x="3570" y="340"></omgdi:waypoint>
+        <omgdi:waypoint x="4020" y="340"></omgdi:waypoint>
+        <omgdi:waypoint x="4020" y="258"></omgdi:waypoint>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_association1" bpmnElement="association1">
         <omgdi:waypoint x="320" y="350"></omgdi:waypoint>
@@ -760,24 +906,21 @@ Sie können diese Seite nun schließen.
         <omgdi:waypoint x="2362" y="269"></omgdi:waypoint>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="BPMNEdge_association13" bpmnElement="association13">
-        <omgdi:waypoint x="2880" y="339"></omgdi:waypoint>
-        <omgdi:waypoint x="2879" y="269"></omgdi:waypoint>
+        <omgdi:waypoint x="3020" y="337"></omgdi:waypoint>
+        <omgdi:waypoint x="3019" y="267"></omgdi:waypoint>
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="BPMNEdge_association15" bpmnElement="association15">
-        <omgdi:waypoint x="3083" y="351"></omgdi:waypoint>
-        <omgdi:waypoint x="3057" y="273"></omgdi:waypoint>
+      <bpmndi:BPMNEdge id="Flow_0nf6tb5_di" bpmnElement="Flow_0nf6tb5">
+        <omgdi:waypoint x="3088" y="240"></omgdi:waypoint>
+        <omgdi:waypoint x="3150" y="240"></omgdi:waypoint>
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNShape id="TextAnnotation_0q8vl1l_di" bpmnElement="TextAnnotation_0q8vl1l">
-        <omgdc:Bounds x="2997" y="144" width="100" height="30"></omgdc:Bounds>
-        <bpmndi:BPMNLabel></bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Flow_1w17h98_di" bpmnElement="Flow_1w17h98">
-        <omgdi:waypoint x="2930" y="90"></omgdi:waypoint>
-        <omgdi:waypoint x="2997" y="90"></omgdi:waypoint>
+      <bpmndi:BPMNEdge id="Flow_05fkyc0_di" bpmnElement="Flow_05fkyc0">
+        <omgdi:waypoint x="3250" y="239"></omgdi:waypoint>
+        <omgdi:waypoint x="3322" y="238"></omgdi:waypoint>
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_0i9bmfd_di" bpmnElement="Flow_0i9bmfd">
-        <omgdi:waypoint x="3097" y="90"></omgdi:waypoint>
-        <omgdi:waypoint x="3172" y="90"></omgdi:waypoint>
+      <bpmndi:BPMNEdge id="Flow_0c1e3pv_di" bpmnElement="Flow_0c1e3pv">
+        <omgdi:waypoint x="3237" y="10"></omgdi:waypoint>
+        <omgdi:waypoint x="3340" y="10"></omgdi:waypoint>
+        <omgdi:waypoint x="3340" y="220"></omgdi:waypoint>
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
